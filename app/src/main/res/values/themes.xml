@@ -1,0 +1,8 @@
+<resources>
+    <!-- TV Theme with dark background and centered splash banner to avoid blank cold start (HFR-09) -->
+    <style name="Theme.TVBrowse" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:textColorPrimary">#F0F0F0</item>
+    </style>
+</resources>

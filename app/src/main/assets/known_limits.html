@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVBrowse - Known Limits</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #E0E0E0;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            text-align: left;
+        }
+        .container {
+            max-width: 720px;
+            width: 100%;
+            background-color: #1E1E1E;
+            border-radius: 16px;
+            padding: 36px;
+            border: 1px solid #2A2A2A;
+        }
+        h1 { font-size: 32px; margin-top: 0; margin-bottom: 8px; color: #FFFFFF; }
+        .subtitle { font-size: 18px; color: #00E5FF; margin-bottom: 24px; font-weight: 500; }
+        ul { padding-left: 20px; margin-bottom: 32px; }
+        li { font-size: 18px; line-height: 1.6; color: #B0B0B0; margin-bottom: 12px; }
+        li strong { color: #FFFFFF; }
+        .downgrade-note {
+            background-color: #262626;
+            border-left: 4px solid #00E5FF;
+            padding: 14px 18px;
+            border-radius: 4px;
+            font-size: 16px;
+            color: #D0D0D0;
+            line-height: 1.5;
+            margin-bottom: 28px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #2A2A2A;
+            color: #FFFFFF;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 14px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .btn:focus, .btn:hover {
+            background-color: #3D3D3D;
+            border-color: #00E5FF;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Known Limitations</h1>
+        <div class="subtitle">TVBrowse v1.0 Architecture & Feature Scope</div>
+
+        <div class="downgrade-note">
+            <strong>Update & Downgrade Notice:</strong> New versions can be installed directly over existing versions without losing your saved tiles or settings. Downgrading to an older build requires uninstalling first, which removes all local data.
+        </div>
+
+        <ul>
+            <li><strong>File Uploads & Downloads:</strong> Web file pickers and downloads are not supported in v1 (HFR-42).</li>
+            <li><strong>Camera & Microphone:</strong> WebRTC camera and web audio capture are blocked for TV privacy and stability.</li>
+            <li><strong>DRM Web Playback (Netflix):</strong> Hardware Widevine L1 video streams are not guaranteed inside Android WebView; please use native TV app handoff.</li>
+            <li><strong>Per-Site Disk Cache:</strong> Android WebView shares its disk cache globally across all websites. Use "Clear Cache" in Settings to free up storage across all sites.</li>
+        </ul>
+
+        <div style="text-align: right;">
+            <button class="btn" onclick="history.back()">Return to Browser</button>
+        </div>
+    </div>
+</body>
+</html>

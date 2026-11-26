@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">SesNet</string>
+    <string name="browse_title">SesNet</string>
+    <string name="search_hint">Search or type URL</string>
+    <string name="quick_access">Quick access</string>
+    <string name="add_website">Add website</string>
+</resources>

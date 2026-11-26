@@ -1,0 +1,42 @@
+# TVBrowse Approved Dependency Allowlist
+# Gate rule: Any dependency not listed here will fail the CI allowlist check (Section 4.11, T-0.3)
+# To add a dependency, log a proposal in docs/DECISIONS.md with an NFR impact assessment.
+
+# AndroidX Core & Lifecycle
+androidx.core:core-ktx
+androidx.activity:activity-compose
+androidx.lifecycle:lifecycle-runtime-ktx
+androidx.lifecycle:lifecycle-viewmodel-compose
+androidx.lifecycle:lifecycle-runtime-compose
+
+# Compose for TV (Jetpack Compose)
+androidx.compose:compose-bom
+androidx.tv:tv-material
+androidx.compose.ui:ui
+androidx.compose.ui:ui-tooling-preview
+androidx.compose.material:material-icons-core
+androidx.compose.material:material-icons-extended
+
+# Storage & Coroutines
+androidx.datastore:datastore-preferences
+org.jetbrains.kotlinx:kotlinx-coroutines-android
+org.jetbrains.kotlinx:kotlinx-serialization-json
+
+# Web & Platform
+androidx.webkit:webkit
+androidx.profileinstaller:profileinstaller
+
+# Testing & Quality
+junit:junit
+org.jetbrains.kotlinx:kotlinx-coroutines-test
+androidx.test.ext:junit
+androidx.test.espresso:espresso-core
+androidx.compose.ui:ui-test-junit4
+androidx.benchmark:benchmark-macro-junit4
+androidx.test.uiautomator:uiautomator
+androidx.metrics:metrics-performance
+
+# Debug Tooling (debugImplementation only)
+androidx.compose.ui:ui-tooling
+androidx.compose.ui:ui-test-manifest
+com.squareup.leakcanary:leakcanary-android

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{TITLE}}</title>
+    <style>
+        body {
+            background-color: #1A1212;
+            color: #E0E0E0;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        h1 { font-size: 36px; margin-bottom: 16px; color: #EA4335; }
+        p { font-size: 20px; line-height: 1.6; max-width: 640px; color: #CCCCCC; margin-bottom: 12px; }
+        .url { font-size: 16px; color: #888888; word-break: break-all; max-width: 600px; margin-bottom: 16px; }
+        .clock-hint { font-size: 16px; color: #FBBC05; margin-bottom: 32px; max-width: 640px; }
+        .buttons { display: flex; gap: 24px; }
+        .btn {
+            display: inline-block;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 16px 36px;
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-safe {
+            background-color: #1A73E8;
+            color: #FFFFFF;
+        }
+        .btn-safe:focus, .btn-safe:hover {
+            background-color: #2B84FA;
+            border-color: #FFFFFF;
+            transform: scale(1.05);
+        }
+        .btn-danger {
+            background-color: #2A2A2A;
+            color: #AAAAAA;
+        }
+        .btn-danger:focus, .btn-danger:hover {
+            background-color: #3D3D3D;
+            border-color: #EA4335;
+            color: #FFFFFF;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <h1>{{TITLE}}</h1>
+    <p>{{MESSAGE}}</p>
+    <div class="url">{{URL}}</div>
+    <div class="clock-hint">{{CLOCK_HINT}}</div>
+    <div class="buttons">
+        <a href="tvbrowse-internal://back" class="btn btn-safe" autofocus>Go back (Recommended)</a>
+        <a href="tvbrowse-internal://proceed" class="btn btn-danger">Proceed anyway</a>
+    </div>
+</body>
+</html>

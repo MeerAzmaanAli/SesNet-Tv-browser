@@ -1,0 +1,79 @@
+# Built application packages and binaries
+*.apk
+*.ap_
+*.aab
+*.aar
+*.dex
+*.class
+
+# Gradle build output and caches
+.gradle/
+build/
+app/build/
+bin/
+gen/
+out/
+reports/
+.kotlin/
+
+# Android Studio / IntelliJ IDEA / VS Code
+*.iml
+.idea/
+.idea_modules/
+.navigation/
+captures/
+.vscode/
+
+# Local developer configuration & SDK locations
+local.properties
+
+# Proguard / R8 generated folders
+proguard/
+
+# Keystores and signing credentials (CRITICAL: NEVER COMMIT KEYS)
+*.jks
+*.keystore
+*.p12
+*.key
+*.pem
+signing.properties
+
+# Developer memory bank, agent context, and skill folders
+memory-bank/
+skills/
+graphify-out/
+.graphify*
+workflows/
+
+# Project design and agent development documents (allowlist kept for gate verification)
+docs/*
+!docs/dependency-allowlist.txt
+
+# Agent instructions and tracking notes
+AGENTS.md
+BUGS.md
+changes-and-tweaks.md
+
+# Log, diagnostic, and temporary device dump files
+*.log
+logcat*.txt
+*.b64
+scripts/find-vivo.ps1
+scripts/find_vivo.py
+
+# Temporary screen captures and images
+*.png
+*.jpg
+*.jpeg
+*.mp4
+
+# Python and tooling caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini

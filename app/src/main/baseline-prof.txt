@@ -1,0 +1,29 @@
+# TVBrowse Baseline Profile (NFR-P3, Section 4.9)
+# Startup and hot interaction rules for ahead-of-time compilation
+
+HSPLcom/sesbyte/sesnet/app/TVBrowseApplication;->onCreate()V
+HSPLcom/sesbyte/sesnet/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/sesbyte/sesnet/app/MainActivity;->onResume()V
+HSPLcom/sesbyte/sesnet/app/MainActivity;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z
+HSPLcom/sesbyte/sesnet/app/AppContainer;-><init>(Landroid/content/Context;)V
+
+HSPLcom/sesbyte/sesnet/ui/home/HomeScreenKt;->HomeScreen(Lcom/sesbyte/sesnet/ui/home/HomeViewModel;Lkotlin/jvm/functions/Function1;)V
+HSPLcom/sesbyte/sesnet/ui/home/TvTileKt;->TvTile(Lcom/sesbyte/sesnet/domain/QuickAccessItem;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+HSPLcom/sesbyte/sesnet/ui/home/HomeSearchBarKt;->HomeSearchBar(Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+
+HSPLcom/sesbyte/sesnet/ui/common/ThemeTokens;-><clinit>()V
+HSPLcom/sesbyte/sesnet/ui/common/TvFocusModifierKt;->tvFocus(Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/unit/Dp;FLandroidx/compose/ui/graphics/Shape;Z)Landroidx/compose/ui/Modifier;
+
+HSPLcom/sesbyte/sesnet/input/KeyRouter;->route(IZLcom/sesbyte/sesnet/input/KeyRouterUiState;)Lcom/sesbyte/sesnet/input/KeyRouterAction;
+HSPLcom/sesbyte/sesnet/input/CursorEngine;->onDirectionKeyDown(I)V
+HSPLcom/sesbyte/sesnet/input/CursorEngine;->onDirectionKeyUp(I)V
+HSPLcom/sesbyte/sesnet/input/CursorMath;->calculateNextPosition(FFFFFFFF)Lcom/sesbyte/sesnet/input/CursorMath$Position;
+
+HSPLcom/sesbyte/sesnet/browser/WebViewHolder;->getOrCreateWebView()Landroid/webkit/WebView;
+HSPLcom/sesbyte/sesnet/browser/DefaultBrowserController;->loadUrl(Ljava/lang/String;)V
+HSPLcom/sesbyte/sesnet/browser/DefaultBrowserController;->goBack()Z
+
+HSPLcom/sesbyte/sesnet/data/AppPreferencesStore;->getString(Landroidx/datastore/preferences/core/Preferences$Key;)Ljava/lang/String;
+HSPLcom/sesbyte/sesnet/data/DefaultQuickAccessRepository;-><init>(Lcom/sesbyte/sesnet/data/AppPreferencesStore;Lkotlinx/coroutines/CoroutineScope;)V
+HSPLcom/sesbyte/sesnet/data/DefaultSettingsRepository;-><init>(Lcom/sesbyte/sesnet/data/AppPreferencesStore;Lkotlinx/coroutines/CoroutineScope;)V
+HSPLcom/sesbyte/sesnet/data/DefaultSessionRepository;-><init>(Lcom/sesbyte/sesnet/data/AppPreferencesStore;Lkotlinx/coroutines/CoroutineScope;)V
