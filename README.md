@@ -137,6 +137,12 @@ SesNet is engineered following modern Android architecture guidelines:
 
 SesNet is distributed as a universal standalone signed APK requiring no Google Play Services.
 
+### Method 0: Via phone
+1. download sesnet apk from github releases
+2. download file sharing app such as "send file to tv" from play store in both tv and mobile
+3. connect both tv and phone with same WiFi
+4. send the apk file to tv using sharing app
+
 ### Method 1: Via ADB (Wireless or USB)
 ```bash
 # Connect to your Android TV's IP address (enable Wireless Debugging in Developer Options)
@@ -159,6 +165,7 @@ adb shell am start -n com.sesbyte.sesnet/.app.MainActivity
 1. Install the free **Downloader by AFTVnews** app from the Google TV / Android TV Play Store.
 2. Enter the direct download link to the published `app-release.apk`.
 3. Download and click **Install**.
+
 
 ---
 
@@ -200,4 +207,4 @@ The output signed artifact will be generated at:
 
 ## 📄 License
 
-SesNet is released under the [Apache License 2.0](LICENSE). Free for personal and commercial use with zero tracking or restrictions.
+This software is provided for personal, educational, and non-commercial use only. Commercial use, redistribution for profit, or bundling with commercial products is strictly prohibited without prior written permission from the author.
