@@ -1,0 +1,30 @@
+{
+  "id": "sesnet-tv-browser",
+  "name": "SesNet TV Browser",
+  "category": "Utilities",
+  "summary": "A lightweight, privacy-focused native web browser built specifically for Android TV with remote control navigation.",
+  "description": "SesNet is an ultra-lightweight (<1.8 MB) web browser engineered from the ground up for Android TV, Google TV, and streaming devices. Features a 60 fps hardware-accelerated virtual cursor, smart zero-scroll edge gating, and a built-in download manager.",
+  "status": "stable",
+  "platforms": [
+    "android"
+  ],
+  "tags": [
+    "Android TV",
+    "Kotlin",
+    "Jetpack Compose",
+    "WebView"
+  ],
+  "icon": {
+    "glyph": "desktop",
+    "tone": "red"
+  },
+  "links": {
+    "launch": "",
+    "download": "https://github.com/MeerAzmaanAli/SesNet-Tv-browser/releases",
+    "github": "https://github.com/MeerAzmaanAli/SesNet-Tv-browser",
+    "docs": ""
+  },
+  "showSource": true,
+  "featured": true,
+  "order": 1
+}

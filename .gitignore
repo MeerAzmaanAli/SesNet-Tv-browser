@@ -67,6 +67,9 @@ scripts/find_vivo.py
 *.jpeg
 *.mp4
 
+# SesByte config templates
+sesbyte.config.example*
+
 # Python and tooling caches
 __pycache__/
 *.pyc
