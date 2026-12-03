@@ -176,4 +176,31 @@ object CursorMath {
         )
         computeEdgeScroll(x, y, width, height, dirMask, edgeBand, currentAmount, out)
     }
+
+    /**
+     * Zero-allocation direct scroll computation at the anchored cursor position (out[0]=hScroll, out[1]=vScroll).
+     */
+    fun computeDirectScroll(
+        dirMask: Int,
+        scrollHeldMs: Long,
+        baseScrollAmount: Float,
+        maxScrollAmount: Float,
+        rampDurationMs: Long = 450L,
+        out: FloatArray
+    ) {
+        val currentAmount = computeSpeed(
+            elapsedHeldMs = scrollHeldMs,
+            baseSpeed = baseScrollAmount,
+            maxSpeed = maxScrollAmount,
+            rampDurationMs = rampDurationMs
+        )
+        var vScroll = 0f
+        var hScroll = 0f
+        if ((dirMask and DIR_UP) != 0) vScroll += currentAmount
+        if ((dirMask and DIR_DOWN) != 0) vScroll -= currentAmount
+        if ((dirMask and DIR_LEFT) != 0) hScroll += currentAmount
+        if ((dirMask and DIR_RIGHT) != 0) hScroll -= currentAmount
+        out[0] = hScroll
+        out[1] = vScroll
+    }
 }

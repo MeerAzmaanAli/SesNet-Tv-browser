@@ -54,6 +54,8 @@ object KeyRouter {
             uiState.isDialogOpen -> KeyRouterAction.HandleBack(BackTarget.DISMISS_DIALOG)
             uiState.isOverlayVisible -> KeyRouterAction.HandleBack(BackTarget.DISMISS_OVERLAY)
             uiState.isFullscreenVideo -> KeyRouterAction.HandleBack(BackTarget.EXIT_FULLSCREEN_VIDEO)
+            uiState.screen == ScreenState.BROWSER && uiState.inputMode == InputMode.POINTER && uiState.isScrollLocked ->
+                KeyRouterAction.HandleBack(BackTarget.EXIT_SCROLL_LOCK)
             uiState.screen == ScreenState.BROWSER && uiState.canWebViewGoBack -> KeyRouterAction.HandleBack(BackTarget.WEBVIEW_GO_BACK)
             uiState.screen == ScreenState.BROWSER || uiState.screen == ScreenState.SETTINGS -> KeyRouterAction.HandleBack(BackTarget.NAVIGATE_HOME)
             else -> KeyRouterAction.HandleBack(BackTarget.EXIT_APP_GUARD)
@@ -107,9 +109,14 @@ object KeyRouter {
             return KeyRouterAction.PageScroll(isUp)
         }
 
-        // 5d. Operating mode routing (Pointer vs Focus)
+        // 5d. Operating mode routing (Pointer / Scroll Lock vs Focus)
         return if (uiState.inputMode == InputMode.POINTER) {
             when {
+                KeyMap.isScrollToggle(keyCode) -> if (isDown) KeyRouterAction.ToggleScrollLock else KeyRouterAction.Consume
+                uiState.isScrollLocked && KeyMap.isDirectional(keyCode) ->
+                    KeyRouterAction.ScrollAtCursor(KeyMap.toDirectionMask(keyCode), isDown)
+                uiState.isScrollLocked && KeyMap.isConfirm(keyCode) ->
+                    KeyRouterAction.Consume
                 KeyMap.isDirectional(keyCode) -> KeyRouterAction.MoveCursor(KeyMap.toDirectionMask(keyCode), isDown)
                 KeyMap.isConfirm(keyCode) -> KeyRouterAction.CursorClick(isDown)
                 else -> KeyRouterAction.PassThrough

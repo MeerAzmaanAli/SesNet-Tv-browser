@@ -13,8 +13,8 @@ android {
         applicationId = "com.sesbyte.sesnet"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10000 // 1.0.0 per D-019
-        versionName = "1.0.0"
+        versionCode = 10100 // 1.1.0 per D-019
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

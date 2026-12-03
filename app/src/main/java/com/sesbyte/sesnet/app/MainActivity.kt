@@ -5,9 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -24,12 +22,6 @@ import com.sesbyte.sesnet.ui.common.LocalReduceMotion
 import com.sesbyte.sesnet.browser.FullscreenContainer
 import com.sesbyte.sesnet.browser.FullscreenVideoHolder
 import com.sesbyte.sesnet.input.BackExitGuard
-import com.sesbyte.sesnet.input.BackTarget
-import com.sesbyte.sesnet.input.CursorView
-import com.sesbyte.sesnet.input.KeyMap
-import com.sesbyte.sesnet.input.KeyRouter
-import com.sesbyte.sesnet.input.KeyRouterAction
-import com.sesbyte.sesnet.input.KeyRouterUiState
 import com.sesbyte.sesnet.input.ScreenState
 import com.sesbyte.sesnet.ui.browser.BrowserScreen
 import androidx.lifecycle.lifecycleScope
@@ -61,8 +53,8 @@ class MainActivity : ComponentActivity() {
     private var previousScreen by mutableStateOf(ScreenState.HOME)
     private var fullscreenContainer: FullscreenContainer? = null
     private var fullscreenVideoHolder: FullscreenVideoHolder? = null
-    private var lastTouchDownTime: Long = 0L
     private val backExitGuard = BackExitGuard()
+    private lateinit var keyDispatcher: BrowserKeyDispatcher
 
     private val requestVoicePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         if (isGranted) browserViewModel.startVoiceInput(onRequestPermission = {})
@@ -92,6 +84,7 @@ class MainActivity : ComponentActivity() {
             container.speechInput, container.appLauncher, container.sessionRepository, motionPolicy = container.motionPolicy
         )
         settingsViewModel = SettingsViewModel(container.settingsRepository, container.browserController, versionName = BuildConfig.VERSION_NAME)
+        keyDispatcher = BrowserKeyDispatcher(container.cursorEngine, browserViewModel, backExitGuard)
 
         val videoContainer = FullscreenContainer(this).apply {
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -198,96 +191,16 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        browserViewModel.userInteracted()
-        val isDown = event.action == KeyEvent.ACTION_DOWN
-        if (!isDown && KeyMap.isDirectional(event.keyCode)) {
-            container.cursorEngine.onDirectionKeyUp(KeyMap.toDirectionMask(event.keyCode))
-        }
-        val browserState = browserViewModel.uiState.value
-        val liveCanGoBack = container.webViewHolder.webView?.canGoBack() == true
-        val uiState = KeyRouterUiState(
-            screen = currentScreen,
-            isKeyboardVisible = false,
-            isDialogOpen = browserState.activeDialog != null,
-            isOverlayVisible = browserState.isOverlayVisible,
-            isFullscreenVideo = browserState.isFullscreenVideo,
-            canWebViewGoBack = liveCanGoBack || browserState.canGoBack,
-            inputMode = browserState.inputMode
+        return keyDispatcher.dispatch(
+            event = event,
+            currentScreen = currentScreen,
+            liveCanGoBack = container.webViewHolder.webView?.canGoBack() == true,
+            fullscreenVideoHolder = fullscreenVideoHolder,
+            onNavigateHome = { currentScreen = ScreenState.HOME },
+            onNavigateSettingsBack = { currentScreen = previousScreen },
+            onExitApp = { finish() },
+            onShowExitToast = { Toast.makeText(this, "Press BACK again to exit", Toast.LENGTH_SHORT).show() },
+            onSuperDispatch = { super.dispatchKeyEvent(it) }
         )
-
-        val action = KeyRouter.route(event.keyCode, isDown = isDown, uiState = uiState)
-        return when (action) {
-            is KeyRouterAction.MoveCursor -> {
-                if (isDown) container.cursorEngine.onDirectionKeyDown(action.directionMask)
-                else container.cursorEngine.onDirectionKeyUp(action.directionMask)
-                true
-            }
-            is KeyRouterAction.CursorClick -> {
-                val target = container.cursorEngine.targetWebView
-                val cursorView = container.cursorEngine.cursorView as? CursorView
-                cursorView?.setPressedState(isDown)
-                if (target != null) {
-                    if (isDown) {
-                        if (event.repeatCount == 0) {
-                            lastTouchDownTime = SystemClock.uptimeMillis()
-                            container.cursorEngine.injectTouchDown(target, lastTouchDownTime)
-                        }
-                    } else {
-                        container.cursorEngine.injectTouchUp(target, lastTouchDownTime)
-                    }
-                }
-                true
-            }
-            is KeyRouterAction.HandleBack -> {
-                if (isDown) handleBackTarget(action.target) else true
-            }
-            is KeyRouterAction.ToggleOverlay -> {
-                if (isDown) { browserViewModel.toggleOverlay(); container.cursorEngine.reset() }
-                true
-            }
-            is KeyRouterAction.PageScroll -> {
-                val target = container.cursorEngine.targetWebView
-                if (target != null && isDown) {
-                    val delta = if (action.isUp) 1.0f else -1.0f
-                    container.cursorEngine.injectScroll(target, delta)
-                }
-                true
-            }
-            KeyRouterAction.ForwardToWebView,
-            KeyRouterAction.ForwardToMedia,
-            KeyRouterAction.FocusCompose,
-            KeyRouterAction.PassThrough -> {
-                super.dispatchKeyEvent(event)
-            }
-            KeyRouterAction.Consume -> true
-        }
-    }
-
-    private fun handleBackTarget(target: BackTarget): Boolean {
-        return when (target) {
-            BackTarget.DISMISS_KEYBOARD -> false
-            BackTarget.DISMISS_DIALOG -> { browserViewModel.dismissActiveDialog(); true }
-            BackTarget.DISMISS_OVERLAY -> {
-                browserViewModel.setOverlayVisible(false)
-                container.cursorEngine.reset()
-                val tb = 80f * container.cursorEngine.density
-                if (container.cursorEngine.cursorY <= tb) container.cursorEngine.updatePosition(container.cursorEngine.cursorX, tb + 16f * container.cursorEngine.density)
-                true
-            }
-            BackTarget.EXIT_FULLSCREEN_VIDEO -> { fullscreenVideoHolder?.onHideCustomView(); true }
-            BackTarget.WEBVIEW_GO_BACK -> { browserViewModel.goBack(); true }
-            BackTarget.NAVIGATE_HOME -> {
-                if (currentScreen == ScreenState.SETTINGS) currentScreen = previousScreen
-                else { browserViewModel.cleanUpOnHome(); backExitGuard.reset(); currentScreen = ScreenState.HOME }
-                true
-            }
-            BackTarget.EXIT_APP_GUARD -> {
-                when (backExitGuard.onBackPress(SystemClock.uptimeMillis())) {
-                    BackExitGuard.Result.WARN_EXIT -> Toast.makeText(this, "Press BACK again to exit", Toast.LENGTH_SHORT).show()
-                    BackExitGuard.Result.CONFIRMED_EXIT -> finish()
-                }
-                true
-            }
-        }
     }
 }

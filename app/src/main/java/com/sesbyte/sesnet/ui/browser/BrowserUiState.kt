@@ -16,6 +16,7 @@ data class BrowserUiState(
     val canGoBack: Boolean = false,
     val canGoForward: Boolean = false,
     val inputMode: InputMode = InputMode.POINTER,
+    val isScrollLocked: Boolean = false,
     val isOverlayVisible: Boolean = false,
     val isFullscreenVideo: Boolean = false,
     val errorMessage: String? = null,

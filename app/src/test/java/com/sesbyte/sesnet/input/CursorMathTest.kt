@@ -179,4 +179,16 @@ class CursorMathTest {
         )
         assertEquals(-60f, outRamped[1], 0.01f)
     }
+
+    @Test
+    fun computeDirectScroll_mapsAllFourDirectionsAndRamps() {
+        val out = FloatArray(2)
+        CursorMath.computeDirectScroll(CursorMath.DIR_UP or CursorMath.DIR_RIGHT, 0L, 0.25f, 0.85f, 450L, out)
+        assertEquals(-0.25f, out[0], 0.01f)
+        assertEquals(0.25f, out[1], 0.01f)
+
+        CursorMath.computeDirectScroll(CursorMath.DIR_DOWN or CursorMath.DIR_LEFT, 450L, 0.25f, 0.85f, 450L, out)
+        assertEquals(0.85f, out[0], 0.01f)
+        assertEquals(-0.85f, out[1], 0.01f)
+    }
 }

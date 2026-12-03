@@ -65,4 +65,13 @@ class KeyMapTest {
         assertEquals(CursorMath.DIR_RIGHT, KeyMap.toDirectionMask(KeyEvent.KEYCODE_DPAD_RIGHT))
         assertEquals(CursorMath.DIR_NONE, KeyMap.toDirectionMask(KeyEvent.KEYCODE_DPAD_CENTER))
     }
+
+    @Test
+    fun isScrollToggle_matchesAssistantAndSearchKeys() {
+        assertTrue(KeyMap.isScrollToggle(KeyEvent.KEYCODE_ASSIST))
+        assertTrue(KeyMap.isScrollToggle(KeyEvent.KEYCODE_VOICE_ASSIST))
+        assertTrue(KeyMap.isScrollToggle(KeyEvent.KEYCODE_SEARCH))
+        assertFalse(KeyMap.isScrollToggle(KeyEvent.KEYCODE_DPAD_UP))
+        assertFalse(KeyMap.isScrollToggle(KeyEvent.KEYCODE_DPAD_CENTER))
+    }
 }

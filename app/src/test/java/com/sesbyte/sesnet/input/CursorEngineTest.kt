@@ -193,4 +193,18 @@ class CursorEngineTest {
         assertTrue("Cursor should move downward", engine.cursorY > 540f)
         assertEquals("X should not change on pure downward movement", 960f, engine.cursorX, 0.01f)
     }
+
+    @Test
+    fun scrollMode_keepsCursorAnchoredWhileScrolling() {
+        engine.updatePosition(960f, 540f)
+        engine.isScrollMode = true
+
+        engine.onDirectionKeyDown(CursorMath.DIR_DOWN)
+        val t0 = 1_000_000_000L
+        scheduler.tick(t0)
+        scheduler.tick(t0 + 16_666_667L)
+
+        assertEquals(960f, engine.cursorX, 0.01f)
+        assertEquals(540f, engine.cursorY, 0.01f)
+    }
 }

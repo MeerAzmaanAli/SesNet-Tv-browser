@@ -62,8 +62,8 @@ fun KeyLegendDialog(
                 Spacer(modifier = Modifier.height(18.dp))
 
                 val keyMappings = listOf(
-                    "D-pad Arrows" to "Move cursor (Pointer mode) / Hop focus (Focus mode) / Edge scroll",
-                    "OK Button" to "Click link or button; press & hold for long-press actions",
+                    "D-pad Arrows" to "Move cursor (Pointer mode) / Scroll panel (Scroll lock) / Hop focus",
+                    "OK Button" to "Tap to click; hold 0.5s to lock 4-way scroll (Back unlocks)",
                     "BACK Button" to "Navigate back in history / Dismiss toolbar / Return to Home",
                     "MENU Button" to "Show or hide the top overlay toolbar anytime",
                     "Channel Up / Down" to "Fast scroll page up or down",

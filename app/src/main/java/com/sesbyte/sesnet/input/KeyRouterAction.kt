@@ -50,6 +50,21 @@ sealed interface KeyRouterAction {
     data class PageScroll(val isUp: Boolean) : KeyRouterAction
 
     /**
+     * Scrolls page or hovered container directly while cursor is anchored in Scroll Lock mode.
+     */
+    data class ScrollAtCursor(val directionMask: Int, val isDown: Boolean) : KeyRouterAction
+
+    /**
+     * Toggles Anchored 4-Way Scroll Lock mode while in Pointer mode.
+     */
+    data object ToggleScrollLock : KeyRouterAction
+
+    /**
+     * Exits Anchored 4-Way Scroll Lock mode back to normal Pointer mode.
+     */
+    data object ExitScrollLock : KeyRouterAction
+
+    /**
      * Consumes key without taking action.
      */
     data object Consume : KeyRouterAction

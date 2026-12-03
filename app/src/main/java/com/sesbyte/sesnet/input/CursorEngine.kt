@@ -40,6 +40,14 @@ class CursorEngine(
     var maxSpeedDp: Float = 1600f
     var speedMultiplier: Float = 1.0f
     var isPrecisionMode: Boolean = false
+    var isScrollMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                reset()
+                (cursorView as? CursorView)?.setScrollMode(value)
+            }
+        }
     var onCursorPositionChanged: ((x: Float, y: Float) -> Unit)? = null
 
     private var heldStartTimeNs: Long = 0L
@@ -81,6 +89,14 @@ class CursorEngine(
             heldStartTimeNs = System.nanoTime()
             lastFrameTimeNs = 0L
             edgeHeldStartTimeNs = 0L
+            if (isScrollMode) {
+                targetWebView?.let { webView ->
+                    val scale = speedMultiplier * if (isPrecisionMode) 0.5f else 1.0f
+                    CursorMath.computeDirectScroll(heldDirectionMask, 0L, 0.35f * scale, 0.90f * scale, 450L, scrollDelta)
+                    if (scrollDelta[0] != 0f || scrollDelta[1] != 0f) injectScroll(webView, scrollDelta[1], scrollDelta[0])
+                }
+                lastFrameTimeNs = heldStartTimeNs
+            }
             frameScheduler.postFrame(this)
         }
     }
@@ -112,6 +128,17 @@ class CursorEngine(
         }
 
         val elapsedHeldMs = (frameTimeNanos - heldStartTimeNs) / 1_000_000L
+        if (isScrollMode) {
+            targetWebView?.let { webView ->
+                val scale = (deltaTimeSec / 0.01666f) * speedMultiplier * if (isPrecisionMode) 0.5f else 1.0f
+                CursorMath.computeDirectScroll(heldDirectionMask, elapsedHeldMs, 0.25f * scale, 0.85f * scale, 450L, scrollDelta)
+                if (scrollDelta[0] != 0f || scrollDelta[1] != 0f) injectScroll(webView, scrollDelta[1], scrollDelta[0])
+            }
+            lastFrameTimeNs = frameTimeNanos
+            if (isRunning && heldDirectionMask != 0) frameScheduler.postFrame(this)
+            return
+        }
+
         val precisionScale = if (isPrecisionMode) 0.35f else 1.0f
         val currentSpeed = CursorMath.computeSpeed(
             elapsedHeldMs = elapsedHeldMs,
@@ -242,20 +269,9 @@ class CursorEngine(
         }
 
         val event = MotionEvent.obtain(
-            now,
-            now,
-            MotionEvent.ACTION_SCROLL,
-            1,
-            pointerProps,
-            pointerCoords,
-            0,
-            0,
-            1f,
-            1f,
-            0,
-            0,
-            InputDevice.SOURCE_MOUSE,
-            0
+            now, now, MotionEvent.ACTION_SCROLL, 1,
+            pointerProps, pointerCoords, 0, 0, 1f, 1f, 0, 0,
+            InputDevice.SOURCE_MOUSE, 0
         )
 
         return try {

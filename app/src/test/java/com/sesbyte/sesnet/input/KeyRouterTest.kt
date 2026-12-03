@@ -200,4 +200,30 @@ class KeyRouterTest {
         assertEquals(KeyRouterAction.PageScroll(isUp = true), KeyRouter.route(KeyEvent.KEYCODE_CHANNEL_UP, true, state))
         assertEquals(KeyRouterAction.PageScroll(isUp = false), KeyRouter.route(KeyEvent.KEYCODE_CHANNEL_DOWN, true, state))
     }
+
+    // --- Scroll Lock Sub-Mode ---
+
+    @Test
+    fun browserPointerMode_assistKeyTogglesScrollLock() {
+        val state = KeyRouterUiState(screen = ScreenState.BROWSER, inputMode = InputMode.POINTER)
+        assertEquals(KeyRouterAction.ToggleScrollLock, KeyRouter.route(KeyEvent.KEYCODE_ASSIST, true, state))
+        assertEquals(KeyRouterAction.Consume, KeyRouter.route(KeyEvent.KEYCODE_ASSIST, false, state))
+        assertEquals(KeyRouterAction.ToggleScrollLock, KeyRouter.route(KeyEvent.KEYCODE_VOICE_ASSIST, true, state))
+        assertEquals(KeyRouterAction.ToggleScrollLock, KeyRouter.route(KeyEvent.KEYCODE_SEARCH, true, state))
+    }
+
+    @Test
+    fun browserScrollLocked_routesDpadToScrollAtCursor_andConfirmOrBackExits() {
+        val state = KeyRouterUiState(
+            screen = ScreenState.BROWSER,
+            inputMode = InputMode.POINTER,
+            isScrollLocked = true,
+            canWebViewGoBack = true
+        )
+        assertEquals(KeyRouterAction.ScrollAtCursor(CursorMath.DIR_DOWN, true), KeyRouter.route(KeyEvent.KEYCODE_DPAD_DOWN, true, state))
+        assertEquals(KeyRouterAction.ScrollAtCursor(CursorMath.DIR_LEFT, false), KeyRouter.route(KeyEvent.KEYCODE_DPAD_LEFT, false, state))
+        assertEquals(KeyRouterAction.Consume, KeyRouter.route(KeyEvent.KEYCODE_DPAD_CENTER, true, state))
+        assertEquals(KeyRouterAction.Consume, KeyRouter.route(KeyEvent.KEYCODE_DPAD_CENTER, false, state))
+        assertEquals(KeyRouterAction.HandleBack(BackTarget.EXIT_SCROLL_LOCK), KeyRouter.route(KeyEvent.KEYCODE_BACK, true, state))
+    }
 }

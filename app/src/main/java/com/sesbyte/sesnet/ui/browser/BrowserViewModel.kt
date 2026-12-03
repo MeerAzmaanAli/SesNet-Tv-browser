@@ -137,7 +137,7 @@ class BrowserViewModel(
 
     fun setOverlayVisible(visible: Boolean) {
         if (!visible) isOverlayHoverLocked = false
-        _uiState.update { it.copy(isOverlayVisible = visible) }
+        _uiState.update { it.copy(isOverlayVisible = visible, isScrollLocked = if (visible) false else it.isScrollLocked) }
         if (visible) resetOverlayTimeout() else timeoutJob?.cancel()
     }
 
@@ -145,27 +145,34 @@ class BrowserViewModel(
 
     fun setInputMode(mode: InputMode) {
         userInteracted()
-        _uiState.update { it.copy(inputMode = mode) }
+        _uiState.update { it.copy(inputMode = mode, isScrollLocked = false) }
     }
 
     fun toggleInputMode() {
         userInteracted()
         val next = if (_uiState.value.inputMode == InputMode.POINTER) InputMode.FOCUS else InputMode.POINTER
         val msg = if (next == InputMode.POINTER) "Pointer mode: D-pad moves cursor" else "Focus mode: D-pad moves between links"
-        _uiState.update { it.copy(inputMode = next, modeIndicatorMessage = msg) }
+        _uiState.update { it.copy(inputMode = next, isScrollLocked = false, modeIndicatorMessage = msg) }
     }
 
-    fun clearModeIndicatorMessage() {
-        _uiState.update { it.copy(modeIndicatorMessage = null) }
+    fun setScrollLock(locked: Boolean) {
+        userInteracted()
+        val s = _uiState.value
+        val next = locked && s.inputMode == InputMode.POINTER && !s.isFullscreenVideo
+        if (s.isScrollLocked == next) return
+        val msg = if (next) "Scroll lock ON: D-pad scrolls here • Back unlocks" else "Pointer mode: D-pad moves cursor"
+        _uiState.update { it.copy(isScrollLocked = next, modeIndicatorMessage = msg) }
     }
 
+    fun toggleScrollLock() = setScrollLock(!_uiState.value.isScrollLocked)
+
+    fun dismissKeyLegend() = _uiState.update { it.copy(isKeyLegendOpen = false) }
+    fun clearModeIndicatorMessage() { _uiState.update { it.copy(modeIndicatorMessage = null) } }
+    fun showKeyLegend() = _uiState.update { it.copy(isKeyLegendOpen = true) }
     fun dismissFirstRunHint() {
         _uiState.update { it.copy(showFirstRunHint = false) }
         scope.launch { settingsRepository?.updateSettings { it.copy(firstRunHintShown = true) } }
     }
-
-    fun showKeyLegend() = _uiState.update { it.copy(isKeyLegendOpen = true) }
-    fun dismissKeyLegend() = _uiState.update { it.copy(isKeyLegendOpen = false) }
 
     fun cycleZoom() {
         userInteracted()
@@ -195,8 +202,7 @@ class BrowserViewModel(
     }
 
     fun dismissActiveDialog() {
-        browserController.dismissActiveDialog()
-        lastControllerDialog = null
+        browserController.dismissActiveDialog(); lastControllerDialog = null
         _uiState.update { it.copy(activeDialog = null) }
     }
 
@@ -211,11 +217,7 @@ class BrowserViewModel(
         )
     }
 
-    fun stopVoiceInput() {
-        userInteracted()
-        speechInput?.stopListening()
-        _uiState.update { it.copy(isVoiceListening = false) }
-    }
+    fun stopVoiceInput() { userInteracted(); speechInput?.stopListening(); _uiState.update { it.copy(isVoiceListening = false) } }
 
     fun restoreSession(url: String, zoom: Int, mode: String) {
         val parsed = try { InputMode.valueOf(mode) } catch (_: Exception) { InputMode.POINTER }
@@ -223,13 +225,11 @@ class BrowserViewModel(
         browserController.restoreSession(url, zoom, UserAgentMode.AUTO)
     }
 
-    fun clearSession() {
-        scope.launch { sessionRepository?.updateSession(null, _uiState.value.inputMode.name, _uiState.value.zoom) }
-    }
+    fun clearSession() { scope.launch { sessionRepository?.updateSession(null, _uiState.value.inputMode.name, _uiState.value.zoom) } }
 
     fun cleanUpOnHome() {
         browserController.clearOnHome(); clearSession()
-        _uiState.update { it.copy(currentUrl = "", title = "", progress = 0, isLoading = false, canGoBack = false, canGoForward = false, activeDialog = null) }
+        _uiState.update { it.copy(currentUrl = "", title = "", progress = 0, isLoading = false, canGoBack = false, canGoForward = false, isScrollLocked = false, activeDialog = null) }
     }
 
     fun onUrlSubmitted(input: String) {
@@ -265,9 +265,9 @@ class BrowserViewModel(
         }
     }
 
-    fun userInteracted() {
-        resetOverlayTimeout()
-    }
+    fun userInteracted() = resetOverlayTimeout()
+
+    public override fun onCleared() { super.onCleared(); speechInput?.destroy(); timeoutJob?.cancel(); scope.cancel() }
 
     private fun resetOverlayTimeout() {
         timeoutJob?.cancel()
@@ -286,12 +286,5 @@ class BrowserViewModel(
         val origin = SiteCompatibilityProfile.extractOrigin(url)
         val tiles = quickAccessRepository?.tiles?.value ?: return false
         return tiles.any { it.url == url || (origin != null && origin.isNotBlank() && it.origin == origin) }
-    }
-
-    public override fun onCleared() {
-        super.onCleared()
-        speechInput?.destroy()
-        timeoutJob?.cancel()
-        scope.cancel()
     }
 }

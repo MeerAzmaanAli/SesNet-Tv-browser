@@ -50,6 +50,18 @@ object KeyMap {
     }
 
     /**
+     * Checks if key code corresponds to Assistant, Voice Assist, or Search keys used to toggle Scroll Lock.
+     */
+    fun isScrollToggle(keyCode: Int): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_ASSIST,
+            KeyEvent.KEYCODE_VOICE_ASSIST,
+            KeyEvent.KEYCODE_SEARCH -> true
+            else -> false
+        }
+    }
+
+    /**
      * Checks if key code corresponds to Channel Up/Down or Page Up/Down keys.
      */
     fun isPageScroll(keyCode: Int): Boolean {

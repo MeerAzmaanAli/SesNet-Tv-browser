@@ -10,5 +10,6 @@ data class KeyRouterUiState(
     val isOverlayVisible: Boolean = false,
     val isFullscreenVideo: Boolean = false,
     val canWebViewGoBack: Boolean = false,
-    val inputMode: InputMode = InputMode.POINTER
+    val inputMode: InputMode = InputMode.POINTER,
+    val isScrollLocked: Boolean = false
 )

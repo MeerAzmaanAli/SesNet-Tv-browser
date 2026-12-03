@@ -93,6 +93,10 @@ fun BrowserScreen(
     var edgeCooldownUntilNs by remember { mutableStateOf(0L) }
     var hasLeftEdgeZone by remember { mutableStateOf(true) }
 
+    LaunchedEffect(uiState.isScrollLocked, uiState.inputMode) {
+        cursorEngine.isScrollMode = uiState.isScrollLocked && uiState.inputMode == InputMode.POINTER
+    }
+
     LaunchedEffect(uiState.isOverlayVisible) {
         edgeHoverJob?.cancel()
         edgeHoverJob = null
@@ -244,7 +248,7 @@ fun BrowserScreen(
                             uiState = uiState, onBack = { viewModel.goBack() }, onForward = { viewModel.goForward() },
                             onReload = { viewModel.reload() }, onStop = { viewModel.stopLoading() }, onHome = onNavigateHome,
                             onUrlSubmitted = { viewModel.onUrlSubmitted(it) }, onAddToQuickAccess = { viewModel.addCurrentPageToQuickAccess() },
-                            onToggleInputMode = { viewModel.toggleInputMode() }, onCycleZoom = { viewModel.cycleZoom() },
+                            onToggleInputMode = { viewModel.toggleInputMode() }, onToggleScrollLock = { viewModel.setOverlayVisible(false); viewModel.toggleScrollLock() }, onCycleZoom = { viewModel.cycleZoom() },
                             onCycleUserAgentMode = { viewModel.cycleUserAgentMode() }, onStartVoiceInput = onStartVoiceInput,
                             onStopVoiceInput = { viewModel.stopVoiceInput() }, onOpenKeyLegend = { viewModel.showKeyLegend() },
                             onOpenDownloads = { isDownloadsViewerOpen = true }, onNavigateSettings = onNavigateSettings,

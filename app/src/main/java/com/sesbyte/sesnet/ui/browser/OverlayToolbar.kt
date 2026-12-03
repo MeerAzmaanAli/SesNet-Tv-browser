@@ -63,6 +63,7 @@ fun OverlayToolbar(
     onNavigateSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onCycleUserAgentMode: () -> Unit = {},
+    onToggleScrollLock: () -> Unit = {},
     onStartVoiceInput: () -> Unit = {},
     onStopVoiceInput: () -> Unit = {},
     onOpenKeyLegend: () -> Unit = {},
@@ -181,13 +182,21 @@ fun OverlayToolbar(
                     onClick = onAddToQuickAccess
                 )
 
-                // Input Mode Toggle
+                // Input Mode Toggle & NFR-A1 Scroll Lock fallback
                 TvToolbarButton(
                     label = "Toggle input mode",
                     text = if (uiState.inputMode == InputMode.POINTER) "Pointer" else "Focus",
                     reduceMotion = uiState.reduceMotion,
                     onClick = onToggleInputMode
                 )
+                if (uiState.inputMode == InputMode.POINTER) {
+                    TvToolbarButton(
+                        label = if (uiState.isScrollLocked) "Unlock panel scroll" else "Lock 4-way scroll at cursor",
+                        text = if (uiState.isScrollLocked) "Scroll: ON" else "Scroll",
+                        reduceMotion = uiState.reduceMotion,
+                        onClick = onToggleScrollLock
+                    )
+                }
 
                 // Zoom Level
                 TvToolbarButton(

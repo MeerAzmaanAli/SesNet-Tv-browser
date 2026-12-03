@@ -46,12 +46,14 @@ class CursorView @JvmOverloads constructor(
     private var cursorSizeDp: Float = 32f
     private var foregroundColor: Int = 0xFFFFFFFF.toInt()
     private var outlineColor: Int = DEFAULT_OUTLINE_COLOR
+    private var isScrollMode: Boolean = false
 
     private val density: Float = resources.displayMetrics.density
 
     // Pre-allocated drawing objects (Rule 5: zero per-frame allocations)
     private val arrowPath = Path()
     private val outlinePath = Path()
+    private val scrollCrossPath = Path()
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -94,6 +96,16 @@ class CursorView @JvmOverloads constructor(
         scaleY = targetScale
     }
 
+    /**
+     * Switches cursor visual between standard pointer arrow and 4-way scroll anchor reticle.
+     */
+    fun setScrollMode(enabled: Boolean) {
+        if (isScrollMode != enabled) {
+            isScrollMode = enabled
+            invalidate()
+        }
+    }
+
     private fun rebuildPaths() {
         val sizePx = cursorSizeDp * density
         outlinePaint.strokeWidth = 2.5f * density
@@ -110,6 +122,42 @@ class CursorView @JvmOverloads constructor(
         arrowPath.close()
 
         outlinePath.set(arrowPath)
+
+        // 4-way scroll anchor cross centered within [0, sizePx]
+        val c = sizePx * 0.50f
+        val arm = sizePx * 0.42f
+        val tip = sizePx * 0.16f
+        val stem = sizePx * 0.08f
+        scrollCrossPath.reset()
+        // Up arrow
+        scrollCrossPath.moveTo(c, c - arm)
+        scrollCrossPath.lineTo(c + tip, c - arm + tip)
+        scrollCrossPath.lineTo(c + stem, c - arm + tip)
+        scrollCrossPath.lineTo(c + stem, c - stem)
+        // Right arrow
+        scrollCrossPath.lineTo(c + arm - tip, c - stem)
+        scrollCrossPath.lineTo(c + arm - tip, c - tip)
+        scrollCrossPath.lineTo(c + arm, c)
+        scrollCrossPath.lineTo(c + arm - tip, c + tip)
+        scrollCrossPath.lineTo(c + arm - tip, c + stem)
+        // Down arrow
+        scrollCrossPath.lineTo(c + stem, c + stem)
+        scrollCrossPath.lineTo(c + stem, c + arm - tip)
+        scrollCrossPath.lineTo(c + tip, c + arm - tip)
+        scrollCrossPath.lineTo(c, c + arm)
+        scrollCrossPath.lineTo(c - tip, c + arm - tip)
+        scrollCrossPath.lineTo(c - stem, c + arm - tip)
+        // Left arrow
+        scrollCrossPath.lineTo(c - stem, c + stem)
+        scrollCrossPath.lineTo(c - arm + tip, c + stem)
+        scrollCrossPath.lineTo(c - arm + tip, c + tip)
+        scrollCrossPath.lineTo(c - arm, c)
+        scrollCrossPath.lineTo(c - arm + tip, c - tip)
+        scrollCrossPath.lineTo(c - arm + tip, c - stem)
+        scrollCrossPath.lineTo(c - stem, c - stem)
+        scrollCrossPath.lineTo(c - stem, c - arm + tip)
+        scrollCrossPath.lineTo(c - tip, c - arm + tip)
+        scrollCrossPath.close()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -119,8 +167,8 @@ class CursorView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        // Draw dark high-contrast outline first, then foreground fill
-        canvas.drawPath(outlinePath, outlinePaint)
-        canvas.drawPath(arrowPath, fillPaint)
+        val activePath = if (isScrollMode) scrollCrossPath else arrowPath
+        canvas.drawPath(activePath, outlinePaint)
+        canvas.drawPath(activePath, fillPaint)
     }
 }
